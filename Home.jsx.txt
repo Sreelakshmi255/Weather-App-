@@ -1,0 +1,21 @@
+import React from "react";
+import { Link } from "react-router-dom";
+
+function Home() {
+  return (
+    <div className="h-screen flex flex-col items-center justify-center bg-gradient-to-br from-green-400 to-blue-500 text-white text-center">
+      <h1 className="text-5xl font-bold mb-6">Welcome to the Weather App</h1>
+      <p className="mb-6 text-lg">
+        Click below to check the weather of any city!
+      </p>
+      <Link
+        to="/weather"
+        className="bg-white text-green-600 px-6 py-3 rounded-full font-semibold hover:bg-gray-100 transition"
+      >
+        Go to Weather Page
+      </Link>
+    </div>
+  );
+}
+
+export default Home;

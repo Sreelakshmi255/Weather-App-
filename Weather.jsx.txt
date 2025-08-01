@@ -1,0 +1,100 @@
+import React, { useState } from "react";
+import axios from "axios";
+import { FaTemperatureHigh, FaWind } from "react-icons/fa";
+import { WiHumidity } from "react-icons/wi";
+import { FiSearch } from "react-icons/fi";
+
+function Weather() {
+  const [location, setLocation] = useState("");
+  const [weatherData, setWeatherData] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const API_KEY = "c810aa60f25fe156a1ef3b77ca92cfd0";
+
+  const handleSearch = async () => {
+    if (!location) return;
+
+    try {
+      setLoading(true);
+      const response = await axios.get(
+        `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${API_KEY}&units=metric`
+      );
+      setWeatherData(response.data);
+      setError("");
+    } catch (err) {
+      setError("Location not found");
+      setWeatherData(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-r from-blue-400 to-indigo-500 text-white flex flex-col items-center justify-center px-4">
+      <h1 className="text-4xl font-bold mb-6">🌤️ Weather App</h1>
+
+      <div className="flex gap-2 mb-4 w-full max-w-md border p-2 rounded-md">
+        <input
+          type="text"
+          placeholder="Enter location..."
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          className="flex-1 p-2 rounded-md text-black outline-none"
+        />
+        <button
+          onClick={handleSearch}
+          className="bg-white text-blue-600 px-4 py-2 rounded-md hover:bg-gray-200 flex items-center gap-2"
+        >
+          {loading ? (
+            "Loading..."
+          ) : (
+            <span className="flex items-center gap-2">
+              <FiSearch /> Search
+            </span>
+          )}
+        </button>
+      </div>
+
+      {error && <p className="text-red-200 mb-4">{error}</p>}
+
+      {weatherData && (
+        <div className="bg-gray-500 bg-opacity-10 backdrop-blur-lg p-6 rounded-xl shadow-xl w-full max-w-md text-center transsition-all duration-300">
+          <h2 className="text-3xl font-semibold mb-2">{weatherData.name}</h2>
+          <div className="flex justify-center items-center mb-4">
+            <img
+              src={`https://openweathermap.org/img/wn/${weatherData.weather[0].icon}@2x.png`}
+              alt={weatherData.weather[0].description}
+              className="w-16 h-16"
+            />
+            <p className="capitalize text-lg">
+              {weatherData.weather[0].description}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div className="flex flex-col items-center">
+              <FaTemperatureHigh size={30} />
+              <p>{weatherData.main.temp}°C</p>
+              <small>Temp</small>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <WiHumidity size={36} />
+              <p>{weatherData.main.humidity}%</p>
+              <small>Humidity</small>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <FaWind size={30} />
+              <p>{weatherData.wind.speed} m/s</p>
+              <small>Wind</small>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default Weather;
